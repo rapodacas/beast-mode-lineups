@@ -58,7 +58,7 @@ td.b{background:var(--redbg);color:var(--red);font-weight:800}
 .gdate{text-align:center;color:var(--gold);font-size:14px;font-weight:800;margin:5px 0 0;letter-spacing:.02em}
 nav button.act{color:var(--ink)}
 </style></head><body><div class="top"><nav><button data-v="field" class="on" onclick="setView('field')" aria-label="Field" title="Field">⚾</button><button data-v="players" onclick="setView('players')" aria-label="Players" title="Players">👥</button><button data-v="coach" onclick="setView('coach')" aria-label="Coach" title="Coach">📋</button><button class="act" onclick="refreshData()" aria-label="Refresh data" title="Refresh data">🔄</button></nav></div><div class="wrap"><div id="field"></div><div id="players" class="hide"></div><div id="coach" class="hide"></div></div><script>
-const DATA={"team":"The Madres 14U","date":"Dec 13 · vs Brigade (8:30 AM)","games":{"G1":{"title":"vs Brigade","batting":[{"order":1,"name":"Kandyce"},{"order":2,"name":"Carlee"},{"order":3,"name":"Jules"},{"order":4,"name":"Alexis"},{"order":5,"name":"Elise"},{"order":6,"name":"Alannah"},{"order":7,"name":"Ileiana"},{"order":8,"name":"Penelope"},{"order":9,"name":"Tavyn"}],"grid":[{"P":"Alexis","C":"Elise","1B":"Jules","2B":"Penelope","3B":"Ileiana","SS":"Carlee","LF":"Kandyce","CF":"Alannah","RF":"Tavyn"},{"P":"Alexis","C":"Elise","1B":"Jules","2B":"Tavyn","3B":"Kandyce","SS":"Carlee","LF":"Ileiana","CF":"Alannah","RF":"Penelope"},{"P":"Alexis","C":"Elise","1B":"Jules","2B":"Penelope","3B":"Ileiana","SS":"Carlee","LF":"Kandyce","CF":"Alannah","RF":"Tavyn"},{"P":"Alexis","C":"Elise","1B":"Jules","2B":"Tavyn","3B":"Kandyce","SS":"Carlee","LF":"Ileiana","CF":"Alannah","RF":"Penelope"}],"bench":[[],[],[],[]]}}};
+const DATA={"team":"The Madres 14U","date":"Dec 13 · vs Brigade (8:30 AM)","games":{"G1":{"title":"vs Brigade","batting":[{"order":1,"name":"Kandyce"},{"order":2,"name":"Carlee"},{"order":3,"name":"Jules"},{"order":4,"name":"Alexis"},{"order":5,"name":"Elise"},{"order":6,"name":"Alannah"},{"order":7,"name":"Ileiana"},{"order":8,"name":"Penelope"},{"order":9,"name":"Tavyn"},{"order":10,"name":"Dalilah"}],"grid":[{"P":"Alexis","C":"Elise","1B":"Jules","2B":"Dalilah","3B":"Kandyce","SS":"Carlee","LF":"Penelope","CF":"Alannah","RF":"Tavyn"}],"bench":[["Ileiana"]]}}};
 const POSN=['P','C','1B','2B','3B','SS','LF','CF','RF'];
 const KEY=new Set(['P','C','SS']);
 const COORD={C:[50,91.9],P:[50,67],'1B':[70,63],'2B':[61,48.5],SS:[39,48.5],'3B':[30,63],LF:[25,26.2],CF:[50,13.1],RF:[75,26.2]};
@@ -76,7 +76,7 @@ const g=()=>DATA.games[G];
 function validity(){const b=g().bench;for(let i=1;i<b.length;i++){const prev=new Set(b[i-1]);const d=b[i].find(x=>prev.has(x));if(d)return{ok:false,msg:'back-to-back sit: '+d};}return{ok:true};}
 function renderBadge(){const v=validity(),el=document.getElementById('badge');el.style.color=v.ok?'var(--green)':'var(--red)';el.textContent=v.ok?'\u2713 rotation valid \u2014 no back-to-back sits':'\u26a0 '+v.msg;}
 function innbar(){const gr=g().grid[INN];return '<div class="innbar"><button onclick="stepInn(-1)">\u2039</button><div class="cur"><div class="n">Inning '+(INN+1)+'</div><div class="l">P: '+gr.P+' \u00b7 C: '+gr.C+'</div></div><button onclick="stepInn(1)">\u203a</button></div>';}
-const ROSTER={Sam:{last:'Mendoza',num:3},Jules:{last:'Apodaca',num:13},Dalilah:{last:'Zarate',num:19},Kandyce:{last:'Grill',num:79},Carlee:{last:'Eagleton',num:14},Noshla:{last:'Turner',num:10},Alexis:{last:'Berggren',num:24},Alannah:{last:'Arguello',num:23},Elise:{last:'Resendiz',num:17},Uushla:{last:'Turner',num:6},Penelope:{last:'Cuevas',num:12},Ileiana:{last:'Aguilar',num:11},Tavyn:{last:'Green',num:22}};
+const ROSTER={Sam:{last:'Mendoza',num:3},Jules:{last:'Apodaca',num:13},Dalilah:{last:'Zarate',num:''},Kandyce:{last:'Grill',num:79},Carlee:{last:'Eagleton',num:14},Noshla:{last:'Turner',num:10},Alexis:{last:'Berggren',num:24},Alannah:{last:'Arguello',num:19},Elise:{last:'Resendiz',num:17},Uushla:{last:'Turner',num:6},Penelope:{last:'Cuevas',num:12},Ileiana:{last:'Aguilar',num:11},Tavyn:{last:'Green',num:22}};
 function primaryPos(name){const grid=g().grid;const cnt={};grid.forEach(gi=>POSN.forEach(p=>{if(gi[p]===name)cnt[p]=(cnt[p]||0)+1;}));let best='',n=0;for(const p in cnt)if(cnt[p]>n){n=cnt[p];best=p;}return best||'\u2014';}
 function batList(){const bat=g().batting;return '<ol class="bat">'+bat.map(pl=>{const r=ROSTER[pl.name]||{last:'',num:''};return '<li><span class="o">'+pl.order+'</span><span class="n">'+pl.name+(r.last?' '+r.last:'')+'</span><span class="num">'+(r.num!==''?'#'+r.num:'')+'</span><span class="ps">'+primaryPos(pl.name)+'</span></li>';}).join('')+'</ol>';}
 function benchRow(){return '<div class="grp">On the bench</div><div class="bench">'+g().bench[INN].map(x=>'<span class="chip">'+x+'</span>').join('')+'</div>';}
@@ -86,12 +86,12 @@ function renderField(){const gr=g().grid[INN];
  const arrows='<button class="farrow l" onclick="stepInn(-1)">\u2039</button><button class="farrow r" onclick="stepInn(1)">\u203a</button>';
  const bn=g().bench[INN];
  const bench='<div class="benchbox"><div class="bh">Bench</div><div class="bgrid">'+bn.map(x=>'<span>'+x+'</span>').join('')+'</div></div>';
- const dots='<div class="dots">'+[0,1,2,3].map(i=>'<button class="dot '+(i===INN?'on':'')+'" onclick="gotoInn('+i+')"></button>').join('')+'</div>';
+ const dots='<div class="dots">'+g().grid.map((_,i)=>'<button class="dot '+(i===INN?'on':'')+'" onclick="gotoInn('+i+')"></button>').join('')+'</div>';
  const gdate='<div class="gdate">'+(DATA.date||'')+'</div>';
  document.getElementById('field').innerHTML='<div class="frow"><div class="fcol"><div class="field">'+FIELD_SVG+pucks+innlabel+arrows+bench+'</div>'+dots+gdate+'</div><div class="bcol">'+batList()+'</div></div>';
  const _f=document.querySelector('.field'),_l=document.querySelector('.innlbl');
  if(_f&&_l){_l.style.fontSize='24px';_l.style.fontSize=Math.max(11,24*(_f.clientWidth*0.33)/(_l.offsetWidth||1))+'px';}}
-function stepInn(d){INN=(INN+d+4)%4;renderField();}
+function stepInn(d){const N=g().grid.length;INN=(INN+d+N)%N;renderField();}
 function gotoInn(i){INN=i;renderField();}
 async function refreshData(){try{if('caches'in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.update()));}}catch(e){}location.reload(true);}
 function renderInning(){const gr=g().grid[INN];
@@ -100,13 +100,14 @@ function renderInning(){const gr=g().grid[INN];
  document.getElementById('inning').innerHTML=h;}
 function renderPlayers(){const bat=g().batting,grid=g().grid,bench=g().bench;
  const where=(name,i)=>{const p=POSN.find(pp=>grid[i][pp]===name);if(p)return{t:p,k:KEY.has(p)};if(bench[i].includes(name))return{t:'BENCH',b:true};return{t:'-'};};
- let h='<div class="scroll"><table><tr><th style="text-align:left">Player</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>';
- bat.forEach(pl=>{h+='<tr><td class="poscell" style="text-align:left;padding-left:8px">'+pl.name+'</td>';for(let i=0;i<4;i++){const w=where(pl.name,i);h+='<td class="'+(w.b?'b':(w.k?'key':''))+'">'+w.t+'</td>';}h+='</tr>';});
+ const N=grid.length;
+ let h='<div class="scroll"><table><tr><th style="text-align:left">Player</th>'+grid.map((_,i)=>'<th>'+(i+1)+'</th>').join('')+'</tr>';
+ bat.forEach(pl=>{h+='<tr><td class="poscell" style="text-align:left;padding-left:8px">'+pl.name+'</td>';for(let i=0;i<N;i++){const w=where(pl.name,i);h+='<td class="'+(w.b?'b':(w.k?'key':''))+'">'+w.t+'</td>';}h+='</tr>';});
  h+='</table></div><div class="note">Each row = a player. BENCH = sitting. Orange = P/C/SS.</div>';document.getElementById('players').innerHTML=h;}
-function renderCoach(){const grid=g().grid,bench=g().bench;
- let h='<div class="scroll"><table><tr><th>Pos</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>';
- POSN.forEach(p=>{h+='<tr><td class="poscell">'+p+'</td>';for(let i=0;i<4;i++)h+='<td class="'+(KEY.has(p)?'key':'')+'">'+grid[i][p]+'</td>';h+='</tr>';});
- h+='<tr><td class="b">SIT</td>';for(let i=0;i<4;i++)h+='<td class="b" style="font-size:11px">'+bench[i].join('<br>')+'</td>';h+='</tr></table></div>';document.getElementById('coach').innerHTML=h;}
+function renderCoach(){const grid=g().grid,bench=g().bench,N=grid.length;
+ let h='<div class="scroll"><table><tr><th>Pos</th>'+grid.map((_,i)=>'<th>'+(i+1)+'</th>').join('')+'</tr>';
+ POSN.forEach(p=>{h+='<tr><td class="poscell">'+p+'</td>';for(let i=0;i<N;i++)h+='<td class="'+(KEY.has(p)?'key':'')+'">'+grid[i][p]+'</td>';h+='</tr>';});
+ h+='<tr><td class="b">SIT</td>';for(let i=0;i<N;i++)h+='<td class="b" style="font-size:11px">'+(bench[i]||[]).join('<br>')+'</td>';h+='</tr></table></div>';document.getElementById('coach').innerHTML=h;}
 function renderAll(){renderField();renderPlayers();renderCoach();}
 function setGame(x){G=x;INN=0;Object.keys(DATA.games).forEach(function(k){var b=document.getElementById('b'+k);if(b)b.className=k===x?'on':'';});renderAll();}
 function setView(v){['field','players','coach'].forEach(id=>document.getElementById(id).className=id===v?'':'hide');document.querySelectorAll('nav button[data-v]').forEach(b=>b.className=b.dataset.v===v?'on':'');}
